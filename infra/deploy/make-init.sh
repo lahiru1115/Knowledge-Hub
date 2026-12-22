@@ -25,7 +25,6 @@ trap - EXIT
 
 cat <<ENV
 # Add to .env (the database is on the internal network only; its host name is "postgres"):
-COMPOSE_PROFILES=local-db
 POSTGRES_SUPERUSER_PASSWORD=$super
 CORE_APP_CONNECTION=Host=postgres;Database=knowledge_hub;Username=core_app;Password=$core_app
 CORE_MIGRATOR_CONNECTION=Host=postgres;Database=knowledge_hub;Username=core_migrator;Password=$core_migrator
