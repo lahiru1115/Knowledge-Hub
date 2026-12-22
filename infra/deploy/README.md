@@ -15,7 +15,7 @@ the first deployment will find things. "Check on first deployment" says what to 
 | `Caddyfile.same-origin`, `web.Dockerfile` | The default: Caddy serves the web app and forwards `/api/*`, with response streaming on and `/health/ready` hidden. |
 | `Caddyfile` | The alternative layout with the web app on Vercel. Not the default: Vercel cuts proxied requests at 30 seconds, which ends long chat answers. |
 | `make-init.sh` | Makes `init.local.sql` with fresh role passwords and prints the `.env` lines for the local database. |
-| `backup.sh` | Nightly `pg_dump`, keeps 14. |
+| `backup.sh` | Nightly `pg_dump`, keeps 7. |
 | `.env.example` | Every setting, with notes. |
 | `../../.github/workflows/deploy.yml` | Builds arm64 images to GHCR and updates the VM. Does nothing until `DEPLOY_ENABLED` is `true`. |
 
