@@ -22,6 +22,11 @@ allow-x00 = false
 [checks.not_a_server_error]
 expected-statuses = ["2XX", "3XX", "4XX", "503"]
 
+# A generated query string can be longer than the web server accepts, which it refuses with 414 and no body.
+# The rest of the list is Schemathesis's default.
+[checks.negative_data_rejection]
+expected-statuses = [400, 401, 403, 404, 405, 406, 409, 414, 415, 422, 428, 429, "5XX"]
+
 # Whether a string is a single emoji cannot be written as a schema, so random icons are rightly refused.
 [[operations]]
 include-name = "POST /collections"

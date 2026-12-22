@@ -1185,6 +1185,13 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description The request line is longer than the web server accepts (8 KB by default). The server answers before the API sees the request, so there is no body. */
+        UriTooLong: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content?: never;
+        };
         /** @description 503 ai_unavailable or service_unavailable */
         Unavailable: {
             headers: {
@@ -1434,6 +1441,7 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             404: components["responses"]["NotFound"];
+            414: components["responses"]["UriTooLong"];
             default: components["responses"]["UnexpectedError"];
         };
     };
@@ -1772,6 +1780,7 @@ export interface operations {
             };
             400: components["responses"]["ValidationFailed"];
             401: components["responses"]["Unauthenticated"];
+            414: components["responses"]["UriTooLong"];
             default: components["responses"]["UnexpectedError"];
         };
     };
@@ -1828,6 +1837,7 @@ export interface operations {
             };
             400: components["responses"]["ValidationFailed"];
             401: components["responses"]["Unauthenticated"];
+            414: components["responses"]["UriTooLong"];
             default: components["responses"]["UnexpectedError"];
         };
     };
@@ -2270,6 +2280,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            414: components["responses"]["UriTooLong"];
             default: components["responses"]["UnexpectedError"];
         };
     };
@@ -2298,6 +2309,7 @@ export interface operations {
             };
             400: components["responses"]["ValidationFailed"];
             401: components["responses"]["Unauthenticated"];
+            414: components["responses"]["UriTooLong"];
             default: components["responses"]["UnexpectedError"];
         };
     };
@@ -2470,6 +2482,7 @@ export interface operations {
             };
             400: components["responses"]["ValidationFailed"];
             401: components["responses"]["Unauthenticated"];
+            414: components["responses"]["UriTooLong"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["Unavailable"];
             default: components["responses"]["UnexpectedError"];
@@ -2677,6 +2690,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            414: components["responses"]["UriTooLong"];
             default: components["responses"]["UnexpectedError"];
         };
     };
@@ -2747,6 +2761,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            414: components["responses"]["UriTooLong"];
             default: components["responses"]["UnexpectedError"];
         };
     };
