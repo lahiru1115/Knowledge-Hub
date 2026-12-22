@@ -97,6 +97,7 @@ jobs:
           envs: TAG
           script_stop: true
           script: |
+            set -e
             cd ~/knowledge-hub
             sed -i "s|^TAG=.*|TAG=$TAG|" .env
             docker compose --env-file .env pull
