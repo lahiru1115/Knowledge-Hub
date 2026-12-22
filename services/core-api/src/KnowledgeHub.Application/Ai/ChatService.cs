@@ -56,7 +56,7 @@ public sealed class ChatService(IAppDbContext db, IAiClient ai)
     {
         var title = request.Title?.Trim();
         if (string.IsNullOrEmpty(title)) throw AppException.Field("title", "Enter a name.");
-        if (title.Length > MaxTitleLength) throw AppException.Field("title", $"Use {MaxTitleLength} characters or fewer.");
+        if (request.Title!.Length > MaxTitleLength) throw AppException.Field("title", $"Use {MaxTitleLength} characters or fewer.");
         return ToDto(await AiFeaturesService.CallAsync(() => ai.RenameChatSessionAsync(userId, sessionId, title, ct)));
     }
 
@@ -75,7 +75,7 @@ public sealed class ChatService(IAppDbContext db, IAiClient ai)
     {
         var content = request.Content?.Trim();
         if (string.IsNullOrEmpty(content)) throw AppException.Field("content", "Type a question.");
-        if (content.Length > MaxQuestionLength) throw AppException.Field("content", $"Use {MaxQuestionLength:N0} characters or fewer.");
+        if (request.Content!.Length > MaxQuestionLength) throw AppException.Field("content", $"Use {MaxQuestionLength:N0} characters or fewer.");
         var answer = await AiFeaturesService.CallAsync(() => ai.OpenChatAsync(userId, sessionId, content, ct));
         return Relay(answer, userId, ct);
     }

@@ -209,3 +209,60 @@ public class BodyValueTests(ApiFactory factory)
         Assert.True((await response.Json()).GetProperty("errors").TryGetProperty("ai_tags", out _));
     }
 }
+
+// The contract's length limits apply to the text as sent. Trimming first let over-long input through (found by
+// the contract fuzzer).
+[Collection(ApiTestGroup.Name)]
+public class LengthLimitTests(ApiFactory factory)
+{
+    private static string Padded(int limit) => " " + new string('a', limit);
+
+    private static async Task Refused(HttpResponseMessage response, string field)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await response.Json()).GetProperty("errors").TryGetProperty(field, out _), field);
+    }
+
+    [Fact]
+    public async Task Padding_does_not_get_text_past_its_limit()
+    {
+        var c = await factory.UserAsync();
+        var resource = "/api/v1/resources/" + (await c.CreateResourceAsync()).Id();
+        const string url = "https://example.com/limits";
+
+        await Refused(await c.PostAsync("/api/v1/collections", new { name = Padded(100) }), "name");
+        await Refused(await c.PostAsync("/api/v1/collections", new { name = "ok", description = Padded(500) }), "description");
+        await Refused(await c.PostAsync("/api/v1/resources", new { url, title = Padded(300) }), "title");
+        await Refused(await c.PostAsync("/api/v1/resources", new { url, description = Padded(2000) }), "description");
+        await Refused(await c.PatchAsync(resource, new { summary = Padded(2000) }), "summary");
+        await c.CreateResourceAsync(extra: new { tags = new[] { "renamable" } });
+        var tag = (await (await c.GetAsync("/api/v1/tags")).Json()).GetProperty("items")[0].Id();
+        await Refused(await c.PatchAsync("/api/v1/tags/" + tag, new { name = Padded(50) }), "name");
+        await Refused(await c.PostAsync("/api/v1/resources", new { url, tags = new[] { Padded(50) } }), "tags");
+        await Refused(await c.PatchAsync("/api/v1/me", new { display_name = Padded(60) }), "display_name");
+        await Refused(await c.GetAsync("/api/v1/search/semantic?q=" + Uri.EscapeDataString(Padded(500))), "q");
+
+        var chat = "/api/v1/chat/sessions/" + Guid.CreateVersion7();
+        await Refused(await c.PatchAsync(chat, new { title = Padded(200) }), "title");
+        await Refused(await c.PostAsync(chat + "/messages", new { content = Padded(4000) }), "content");
+    }
+
+    [Theory]
+    [InlineData("/api/v1/resources?q=null&q=null", "q")]
+    [InlineData("/api/v1/search/semantic?q=a&q=b", "q")]
+    [InlineData("/api/v1/export?format=json&format=json", "format")]
+    [InlineData("/api/v1/resources?page=1&Page=2", "page")]
+    public async Task A_single_value_query_parameter_given_twice_is_refused(string path, string field)
+    {
+        var c = await factory.UserAsync();
+        await Refused(await c.GetAsync(path), field);
+    }
+
+    [Fact]
+    public async Task List_query_parameters_may_repeat()
+    {
+        var c = await factory.UserAsync();
+        var response = await c.GetAsync("/api/v1/resources?tag=a&tag=b&type=article&type=video");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+}

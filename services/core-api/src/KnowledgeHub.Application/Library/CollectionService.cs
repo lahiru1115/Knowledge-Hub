@@ -173,16 +173,15 @@ public sealed class CollectionService(IAppDbContext db, IClock clock, IOutbox ou
     private static string? ValidateName(string? input, FieldErrors errors)
     {
         var name = input?.Trim();
-        if (string.IsNullOrEmpty(name) || name.Length > 100) { errors.Add("name", "Must be 1 to 100 characters."); return null; }
+        if (string.IsNullOrEmpty(name) || input!.Length > 100) { errors.Add("name", "Must be 1 to 100 characters."); return null; }
         return name;
     }
 
     private static string? ValidateDescription(string? input, FieldErrors errors)
     {
+        if (input?.Length > 500) { errors.Add("description", "Must be 500 characters or fewer."); return null; }
         var d = input?.Trim();
-        if (string.IsNullOrEmpty(d)) return null;
-        if (d.Length > 500) { errors.Add("description", "Must be 500 characters or fewer."); return null; }
-        return d;
+        return string.IsNullOrEmpty(d) ? null : d;
     }
 
     private static string? ValidateColor(string? input, FieldErrors errors)

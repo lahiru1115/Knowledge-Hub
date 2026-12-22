@@ -32,7 +32,8 @@ public static partial class TagNames
         // Collapse runs of spaces so "machine   learning" and "machine learning" are one tag. Tabs and line breaks
         // are not spaces (FR-TAG-01), so they are left in and fail the check below.
         name = SpaceRun().Replace((input ?? "").Trim(), " ").ToLowerInvariant();
-        return name.Length is >= 1 and <= MaxLength && Allowed().IsMatch(name);
+        // The length limit applies to the name as sent, so padding cannot carry an over-long one past it.
+        return input is { Length: <= MaxLength } && name.Length >= 1 && Allowed().IsMatch(name);
     }
 
     [GeneratedRegex(@"^[\p{L}\p{N} \-_.#+]+$")]
