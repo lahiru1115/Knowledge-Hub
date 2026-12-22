@@ -40,6 +40,7 @@ jobs:
       - name: Fail on a vulnerable package, direct or transitive
         working-directory: services/core-api
         run: |
+          set -o pipefail
           dotnet list package --vulnerable --include-transitive 2>&1 | tee audit.txt
           ! grep -qE "^\s+>" audit.txt
   audit-npm:
@@ -61,4 +62,6 @@ jobs:
         working-directory: services/ai-service
         run: |
           uv export --no-hashes --frozen > requirements.audit.txt
-          uvx pip-audit -r requirements.audit.txt --no-deps --disable-pip
+          # pillow (via fastembed): no fixed release yet, and the app does not use the affected ImageMath
+          # operators. Remove the ignore once a fixed version ships.
+          uvx pip-audit -r requirements.audit.txt --no-deps --disable-pip --ignore-vuln GHSA-rr9w-vmjp-9cg9
