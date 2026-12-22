@@ -107,7 +107,7 @@ jobs:
             docker compose --env-file .env run --rm migrate-core
             docker compose --env-file .env run --rm migrate-ai
             docker compose --env-file .env up -d --remove-orphans
-            docker image prune -f
+            docker image prune -af --filter "until=168h"
       - name: Check that it came up
         run: |
           for i in $(seq 1 30); do
