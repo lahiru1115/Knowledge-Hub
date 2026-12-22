@@ -40,8 +40,8 @@ the first deployment will find things. "Check on first deployment" says what to 
 4. **GitHub.** Repository variable `DEPLOY_ENABLED=true`. Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`,
    `DEPLOY_SITE_HOST` (the same as `SITE_HOST`). An environment called `demo` (add required reviewers to approve each
    rollout).
-5. **First start.** Push to `main`, or run the workflow. It builds the images (slow the first time: emulated arm64), starts
-   PostgreSQL, runs both migrations, and starts the rest. For the free AI profile, pull the chat model once:
+5. **First start.** Push to `main`, or run the workflow. It builds the images (slower the first time, before
+   the build cache exists), starts PostgreSQL, runs both migrations, and starts the rest. For the free AI profile, pull the chat model once:
    `docker compose --env-file .env exec ollama ollama pull llama3.2:3b` (or the model in `LLM_MODEL`). The embedding model
    downloads on the AI service's first use and is kept in the `models` volume.
 6. **Backups.** `crontab -e`: `17 3 * * * cd ~/knowledge-hub && ./backup.sh >> backups/backup.log 2>&1`, and copy
