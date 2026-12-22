@@ -4,8 +4,10 @@
 {$SITE_HOST} {
 	encode zstd gzip
 
-	@internal path /health/ready
-	respond @internal 404
+	# Must be a `handle`: Caddy runs those before a bare `respond`, so the web app's catch-all below would answer 200.
+	handle /health/ready {
+		respond 404
+	}
 
 	request_body {
 		max_size 2MB

@@ -5,6 +5,7 @@
 name: knowledge-hub
 x-restart: &restart
   restart: unless-stopped
+  logging: { driver: local }   # rotates (5 files of 20 MB per container); the default json-file grows for ever
 services:
   caddy:
     <<: *restart
