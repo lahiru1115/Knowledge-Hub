@@ -321,10 +321,10 @@ public sealed class ResourceService(IAppDbContext db, IClock clock, IResourceSea
 
     private static string? ValidateText(string? value, string field, int max, FieldErrors errors, bool trim = true)
     {
+        // The limit applies to the text as sent, as the contract's maxLength does.
+        if (value?.Length > max) { errors.Add(field, $"Must be {max:N0} characters or fewer."); return null; }
         var text = trim ? value?.Trim() : value;
-        if (string.IsNullOrWhiteSpace(text)) return null;
-        if (text.Length > max) { errors.Add(field, $"Must be {max:N0} characters or fewer."); return null; }
-        return text;
+        return string.IsNullOrWhiteSpace(text) ? null : text;
     }
 
 

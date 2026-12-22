@@ -167,6 +167,7 @@ paths:
         - { name: code, in: query, required: true, schema: { type: string } }
         - { name: state, in: query, required: true, schema: { type: string } }
       responses:
+        '414': { $ref: '#/components/responses/UriTooLong' }
         default: { $ref: '#/components/responses/UnexpectedError' }
         '302':
           description: Signed in; redirect to the app
@@ -413,6 +414,7 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
+        '414': { $ref: '#/components/responses/UriTooLong' }
         default: { $ref: '#/components/responses/UnexpectedError' }
         '200':
           description: A page of resources
@@ -447,6 +449,7 @@ paths:
       parameters:
         - { name: url, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 2048, pattern: '^https?://[^\s/?#]+\S*$' } }
       responses:
+        '414': { $ref: '#/components/responses/UriTooLong' }
         default: { $ref: '#/components/responses/UnexpectedError' }
         '200':
           description: The existing resource with the same normalised URL, or null (FR-RES-11)
@@ -758,6 +761,7 @@ paths:
           description: IANA time zone used to bucket weekly activity (FR-DASH-04). Defaults to UTC.
           schema: { type: string, default: UTC, example: Europe/London }
       responses:
+        '414': { $ref: '#/components/responses/UriTooLong' }
         default: { $ref: '#/components/responses/UnexpectedError' }
         '200':
           description: Dashboard
@@ -775,6 +779,7 @@ paths:
           required: true
           schema: { type: string, enum: [json, csv] }
       responses:
+        '414': { $ref: '#/components/responses/UriTooLong' }
         default: { $ref: '#/components/responses/UnexpectedError' }
         '200':
           description: The export file (attachment)
@@ -907,6 +912,7 @@ paths:
         - { name: q, in: query, required: true, description: 'Max 500 characters (SRS Appendix C)', schema: { type: string, minLength: 1, maxLength: 500 } }
         - { name: page_size, in: query, description: Up to 50 results, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
       responses:
+        '414': { $ref: '#/components/responses/UriTooLong' }
         default: { $ref: '#/components/responses/UnexpectedError' }
         '200':
           description: One result per resource, with a snippet
@@ -1055,6 +1061,7 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
+        '414': { $ref: '#/components/responses/UriTooLong' }
         default: { $ref: '#/components/responses/UnexpectedError' }
         '200':
           description: A page of users
@@ -1099,6 +1106,7 @@ paths:
           description: Limit to one user. Omit for totals across all users (rows then have no user_id).
           schema: { $ref: '#/components/schemas/Id' }
       responses:
+        '414': { $ref: '#/components/responses/UriTooLong' }
         default: { $ref: '#/components/responses/UnexpectedError' }
         '200':
           description: Usage rows
@@ -1228,6 +1236,10 @@ components:
         RateLimit: { schema: { type: string } }
       content:
         application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } }
+    UriTooLong:
+      description: >-
+        The request line is longer than the web server accepts (8 KB by default). The server answers before the API
+        sees the request, so there is no body.
     Unavailable:
       description: 503 ai_unavailable or service_unavailable
       headers:

@@ -11,7 +11,7 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
             .NotEmpty()
             .Length(12, 128).WithMessage("Must be 12 to 128 characters.")
             .Must(p => !common.IsCommon(p)).WithMessage("This password is too common.");
-        RuleFor(x => x.DisplayName).Must(n => n is { } s && s.Trim().Length is >= 1 and <= 60)
+        RuleFor(x => x.DisplayName).Must(n => n is { Length: <= 60 } s && s.Trim().Length >= 1)
             .WithMessage("Must be 1 to 60 characters.");
     }
 }
@@ -66,7 +66,7 @@ public sealed class UpdateMeValidator : AbstractValidator<UpdateMeRequest>
     public UpdateMeValidator()
     {
         RuleFor(x => x.DisplayName)
-            .Must(n => n is null || n.Trim().Length is >= 1 and <= 60)
+            .Must(n => n is null || (n.Length <= 60 && n.Trim().Length >= 1))
             .WithMessage("Must be 1 to 60 characters.");
     }
 }

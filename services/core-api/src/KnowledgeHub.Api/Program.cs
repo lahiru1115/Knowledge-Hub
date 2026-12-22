@@ -129,6 +129,7 @@ app.UseMiddleware<SecurityHeadersMiddleware>();   // first, so error responses c
 app.UseExceptionHandler();
 app.UseMiddleware<UnmatchedApiRouteMiddleware>();
 app.UseMiddleware<NullCharacterMiddleware>();
+app.UseMiddleware<RepeatedQueryParameterMiddleware>();
 app.UseMiddleware<CsrfMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<UserLogEnrichmentMiddleware>();

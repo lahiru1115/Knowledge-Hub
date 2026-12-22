@@ -78,3 +78,31 @@ public sealed partial class NullCharacterMiddleware(RequestDelegate next)
         return text.Contains('\0', StringComparison.Ordinal) || EscapedNul().IsMatch(text);
     }
 }
+
+/// <summary>
+/// Refuses a single-value query parameter that is given more than once. Model binding would otherwise join the
+/// values into one ("a,b") and accept it, although the contract declares one value.
+/// </summary>
+public sealed class RepeatedQueryParameterMiddleware(RequestDelegate next)
+{
+    // The parameters the contract declares as lists.
+    private static readonly HashSet<string> Lists = new(StringComparer.OrdinalIgnoreCase) { "type", "tag" };
+    private static readonly string[] Once = ["Give this only once."];
+
+    public async Task InvokeAsync(HttpContext http)
+    {
+        if (http.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+        {
+            var repeated = http.Request.Query.Where(p => p.Value.Count > 1 && !Lists.Contains(p.Key)).Select(p => p.Key.ToLowerInvariant()).ToList();
+            if (repeated.Count > 0)
+            {
+                await ProblemWriter.WriteAsync(http, KnowledgeHub.Application.Common.ProblemCode.ValidationFailed,
+                    "One or more fields are not valid.",
+                    repeated.ToDictionary(name => name, _ => Once));
+                return;
+            }
+        }
+
+        await next(http);
+    }
+}

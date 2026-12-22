@@ -104,7 +104,7 @@ public sealed class AiFeaturesService(
     {
         var q = query?.Trim();
         if (string.IsNullOrEmpty(q)) throw AppException.Field("q", "Enter something to search for.");
-        if (q.Length > MaxQueryLength) throw AppException.Field("q", $"Use {MaxQueryLength} characters or fewer.");
+        if (query!.Length > MaxQueryLength) throw AppException.Field("q", $"Use {MaxQueryLength} characters or fewer.");
         var size = pageSize ?? DefaultPageSize;
         if (size is < 1 or > MaxPageSize) throw AppException.Field("page_size", $"Use a number from 1 to {MaxPageSize}.");
 
