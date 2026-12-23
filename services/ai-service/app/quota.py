@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app import metrics
 from app.errors import ApiError
 from app.pricing import CostCalculator
 
@@ -47,6 +48,8 @@ class Reservation:
     id: uuid.UUID
     user_id: uuid.UUID
     model: str = ""
+    operation: str = ""
+    provider: str = ""
 
 
 class UsageMeter:
@@ -127,7 +130,7 @@ class UsageMeter:
                     "t": now,
                 },
             )
-        return Reservation(rid, user_id, model)
+        return Reservation(rid, user_id, model, operation, provider or self._provider)
 
     async def finish(
         self, r: Reservation, tokens_in: int = 0, tokens_out: int = 0, cost_usd: float | None = None
@@ -142,6 +145,7 @@ class UsageMeter:
                 ),
                 {"i": tokens_in, "o": tokens_out, "c": cost_usd, "id": r.id, "u": r.user_id},
             )
+        metrics.record_usage(r.operation, r.provider, r.model, tokens_in, tokens_out, cost_usd)
 
     async def cancel(self, r: Reservation) -> None:
         async with self._engine.begin() as conn:

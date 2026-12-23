@@ -8,6 +8,7 @@ from typing import Literal
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app import metrics
 from app.pricing import CostCalculator
 from app.providers.base import Embedder
 from app.quota import estimate_tokens
@@ -140,6 +141,7 @@ class IndexService:
                     "cost": self._costs.cost(model, tokens),
                 },
             )
+        metrics.record_usage("embed", self._provider, model, tokens, 0, self._costs.cost(model, tokens))
         return IndexResult("indexed", len(chunks))
 
     async def delete(self, user_id: uuid.UUID, resource_id: uuid.UUID, forget: bool = False) -> None:

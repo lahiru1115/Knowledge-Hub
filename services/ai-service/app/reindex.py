@@ -14,6 +14,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app import metrics
 from app.indexing import vector_literal
 from app.pricing import CostCalculator
 from app.providers.base import Embedder
@@ -144,6 +145,7 @@ class ReindexService:
                     "cost": self._costs.cost(model, tokens),
                 },
             )
+        metrics.record_usage("embed", self._provider, model, tokens, 0, self._costs.cost(model, tokens))
 
 
 async def reindex_forever(app: Any, interval: float) -> None:

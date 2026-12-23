@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app import errors
+from app import errors, metrics
 from app.api import ai, chat, health, index, search, usage
 from app.config import Settings, get_settings
 from app.db import make_engine
@@ -22,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = settings
+        meters = metrics.start(settings.otel_endpoint, settings.otel_protocol)
         app.state.engine = make_engine(settings)
         app.state.providers = build_providers(settings)  # a profile that cannot run fails here, at start-up
         app.state.costs = CostCalculator(parse_price_table(settings.price_table))
@@ -38,6 +39,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
             await app.state.engine.dispose()
+            if meters is not None:
+                await asyncio.to_thread(meters.shutdown)  # sends what has not gone yet
 
     app = FastAPI(title="Knowledge Hub AI service", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.dependency_overrides[get_settings] = lambda: settings

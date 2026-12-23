@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     reindex_enabled: bool = Field(default=True, alias="REINDEX_ENABLED")
     reindex_interval_seconds: float = Field(default=30.0, alias="REINDEX_INTERVAL_SECONDS", gt=0)
 
+    #: Where to send metrics (OTLP over HTTP). Unset means they are not exported.
+    otel_endpoint: str | None = Field(default=None, alias="OTEL_EXPORTER_OTLP_ENDPOINT")
+    otel_protocol: str | None = Field(default=None, alias="OTEL_EXPORTER_OTLP_PROTOCOL")
+
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
     llm_model: str | None = Field(default=None, alias="LLM_MODEL")
     #: How close in meaning a chunk must be (cosine similarity) to count as relevant when no word matches.
