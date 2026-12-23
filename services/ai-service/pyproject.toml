@@ -13,6 +13,8 @@ dependencies = [
   "pydantic-settings>=2.6",
   "yake>=0.7.3",
   "fastembed>=0.9.1",
+  "opentelemetry-sdk>=1.30",
+  "opentelemetry-exporter-otlp-proto-http>=1.30",
 ]
 
 [dependency-groups]

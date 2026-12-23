@@ -90,6 +90,9 @@ services:
       PRICE_TABLE: ${PRICE_TABLE:-}
       DAILY_COST_CAP_USD: ${DAILY_COST_CAP_USD:-0.50}
       MONTHLY_COST_CAP_USD: ${MONTHLY_COST_CAP_USD:-10}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}   # AI tokens and cost as metrics
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-http/protobuf}
     volumes: [models:/models]       # the embedding model is downloaded once and kept
     networks: [internal]
 
