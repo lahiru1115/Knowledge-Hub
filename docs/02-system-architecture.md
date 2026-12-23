@@ -1063,12 +1063,12 @@ flowchart LR
 | Signal | Implementation | Requirement |
 |---|---|---|
 | **Logs** | One JSON object per line to stdout; logs are not exported over OTLP, so nothing reaches a backend without redaction. .NET: a custom JSON console formatter. Python: the standard `logging` module with a JSON formatter. Lines carry `trace_id` and `user_id` where known; the Core API also writes `span_id`. A redaction filter removes cookies, tokens, passwords and content fields, and masks emails. | NFR-OBS-01, NFR-PRIV-04 |
-| **Traces** | OpenTelemetry SDKs in both services, exported over OTLP. HTTP calls carry W3C `traceparent`. The outbox stores `traceparent` when an event is written, and the worker starts its job span as a child of it, so one trace covers request → job → AI call. | NFR-OBS-02 |
+| **Traces** | OpenTelemetry SDK in the Core API, exported over OTLP. HTTP calls carry W3C `traceparent`. The outbox stores `traceparent` when an event is written, and the worker starts its job span as a child of it, so one trace covers request → job → the Core API's HTTP call to the AI service. The AI service creates no spans yet: it only takes the trace ID from `traceparent` into its log lines. | NFR-OBS-02 |
 | **Metrics** | RED per endpoint (`http.server.request.duration`), outbox backlog (`kh.outbox.pending`), dead jobs (`kh.outbox.dead`), job duration, metadata fetch outcomes, AI calls, tokens and estimated cost per operation and provider (`kh.ai.tokens`, `kh.ai.cost_usd`). | NFR-OBS-03 |
 | **Health** | Both services: `/health/live` (process up) and `/health/ready`. Core API ready: database reachable, else `503`; it does not check the AI service, whose state is at `GET /api/v1/ai/status`. AI service ready: database reachable and the `ai` schema migrated, else `503`; the answer also gives the schema version, profile and whether chat is available. The public proxy answers `404` for `/health/ready`. | NFR-OBS-04, IR-17 |
 | **Backends** | Development: Jaeger for traces. Demo: any OTLP endpoint set by configuration (for example a free-tier hosted backend), chosen at deployment; without one, only logs are kept. | — |
 
-Sampling: 100 % in development; 20 % of traces in the demo, but always keep traces with errors.
+Sampling is decided when a trace starts: 100 % in development, 20 % of traces in the demo. Keeping every trace with errors is not done, since it needs a collector that samples after the trace ends.
 
 ---
 
